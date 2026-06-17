@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- The battery **lightbulb** accessory is now read-only. If a user toggled it
+  off or dragged its brightness in Apple Home, the change stuck until the next
+  poll, which was confusing. `onSet` handlers now immediately reset the On
+  state to `true` and the brightness to the real battery level, so the UI
+  snaps back. (#21)
+
 ## [4.2.3] - 2026-06-11
 
 ### Fixed

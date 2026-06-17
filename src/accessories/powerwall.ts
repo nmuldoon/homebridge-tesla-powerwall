@@ -52,12 +52,16 @@ export class PowerwallAccessory {
     // Set the lightbulb service name
     this.lightbulbService.setCharacteristic(this.platform.Characteristic.Name, accessory.displayName);
 
-    // Register handlers for the Lightbulb characteristics
+    // Register handlers for the Lightbulb characteristics.
+    // The lightbulb is a read-only visualization of the Powerwall battery, so
+    // the onSet handlers reject user changes and snap the value back (#21).
     this.lightbulbService.getCharacteristic(this.platform.Characteristic.On)
-      .onGet(this.getLightbulbOn.bind(this));
+      .onGet(this.getLightbulbOn.bind(this))
+      .onSet(this.setLightbulbOn.bind(this));
 
     this.lightbulbService.getCharacteristic(this.platform.Characteristic.Brightness)
-      .onGet(this.getLightbulbBrightness.bind(this));
+      .onGet(this.getLightbulbBrightness.bind(this))
+      .onSet(this.setLightbulbBrightness.bind(this));
 
     // Start polling for updates
     this.startPolling();
@@ -142,6 +146,34 @@ export class PowerwallAccessory {
   async getLightbulbOn(): Promise<CharacteristicValue> {
     // Always return true - the lightbulb is "on" to visualize the battery
     return true;
+  }
+
+  /**
+   * Handle requests to set the Lightbulb "On" characteristic.
+   * The lightbulb mirrors the Powerwall battery and is read-only, so any user
+   * attempt to switch it off is ignored and the value is reset to "on". Apple
+   * Home briefly shows the requested state, then snaps back on the next tick.
+   */
+  async setLightbulbOn(value: CharacteristicValue): Promise<void> {
+    this.platform.log.debug('Ignoring attempt to set Lightbulb On ->', value, '(resetting to true)');
+    // Defer the reset so HomeKit applies it after the current set transaction.
+    setTimeout(() => {
+      this.lightbulbService.updateCharacteristic(this.platform.Characteristic.On, true);
+    }, 100);
+  }
+
+  /**
+   * Handle requests to set the Lightbulb "Brightness" characteristic.
+   * Brightness reflects the battery percentage and is read-only, so any user
+   * attempt to change it is ignored and the value is reset to the real level.
+   */
+  async setLightbulbBrightness(value: CharacteristicValue): Promise<void> {
+    this.platform.log.debug('Ignoring attempt to set Lightbulb Brightness ->', value,
+      '(resetting to battery level)');
+    // Defer the reset so HomeKit applies it after the current set transaction.
+    setTimeout(() => {
+      this.lightbulbService.updateCharacteristic(this.platform.Characteristic.Brightness, this.batteryLevel);
+    }, 100);
   }
 
   /**

@@ -14,7 +14,10 @@ const ChargingState = {
 function makeService() {
   const svc = {
     setCharacteristic() { return svc; },
-    getCharacteristic() { return { onGet() { return this; } }; },
+    getCharacteristic() {
+      const char = { onGet() { return char; }, onSet() { return char; } };
+      return char;
+    },
     updateCharacteristic() { return svc; },
   };
   return svc;
