@@ -52,12 +52,17 @@ export class PowerwallAccessory {
     // Set the lightbulb service name
     this.lightbulbService.setCharacteristic(this.platform.Characteristic.Name, accessory.displayName);
 
-    // Register handlers for the Lightbulb characteristics
+    // Register handlers for the Lightbulb characteristics. The lightbulb is a
+    // read-only visualization of the battery, so we also register onSet handlers
+    // that immediately revert any change the user makes in the Home app (see
+    // issue #21).
     this.lightbulbService.getCharacteristic(this.platform.Characteristic.On)
-      .onGet(this.getLightbulbOn.bind(this));
+      .onGet(this.getLightbulbOn.bind(this))
+      .onSet(this.setLightbulbOn.bind(this));
 
     this.lightbulbService.getCharacteristic(this.platform.Characteristic.Brightness)
-      .onGet(this.getLightbulbBrightness.bind(this));
+      .onGet(this.getLightbulbBrightness.bind(this))
+      .onSet(this.setLightbulbBrightness.bind(this));
 
     // Start polling for updates
     this.startPolling();
@@ -142,6 +147,38 @@ export class PowerwallAccessory {
   async getLightbulbOn(): Promise<CharacteristicValue> {
     // Always return true - the lightbulb is "on" to visualize the battery
     return true;
+  }
+
+  /**
+   * Handle attempts to set the Lightbulb "On" characteristic.
+   * The lightbulb only visualizes the battery and cannot be controlled, so we
+   * revert any user change back to "on" on the next tick. The Home app briefly
+   * shows the requested state and then snaps back, instead of the change
+   * appearing to stick until the next poll (issue #21).
+   */
+  async setLightbulbOn(value: CharacteristicValue): Promise<void> {
+    if (value === true) {
+      return;
+    }
+    this.platform.log.debug('Ignoring attempt to turn Powerwall lightbulb off ->', value);
+    setTimeout(() => {
+      this.lightbulbService.updateCharacteristic(this.platform.Characteristic.On, true);
+    }, 100);
+  }
+
+  /**
+   * Handle attempts to set the Lightbulb "Brightness" characteristic.
+   * Brightness mirrors the battery level and cannot be controlled, so we revert
+   * any user change back to the current battery level on the next tick (issue #21).
+   */
+  async setLightbulbBrightness(value: CharacteristicValue): Promise<void> {
+    if (value === this.batteryLevel) {
+      return;
+    }
+    this.platform.log.debug('Ignoring attempt to change Powerwall lightbulb brightness ->', value);
+    setTimeout(() => {
+      this.lightbulbService.updateCharacteristic(this.platform.Characteristic.Brightness, this.batteryLevel);
+    }, 100);
   }
 
   /**

@@ -11,11 +11,22 @@ const ChargingState = {
   NOT_CHARGEABLE: 2,
 };
 
-function makeService() {
+function makeService(updates) {
   const svc = {
     setCharacteristic() { return svc; },
-    getCharacteristic() { return { onGet() { return this; } }; },
-    updateCharacteristic() { return svc; },
+    getCharacteristic() {
+      const chr = {
+        onGet() { return chr; },
+        onSet() { return chr; },
+      };
+      return chr;
+    },
+    updateCharacteristic(name, value) {
+      if (updates) {
+        updates.push({ name, value });
+      }
+      return svc;
+    },
   };
   return svc;
 }
