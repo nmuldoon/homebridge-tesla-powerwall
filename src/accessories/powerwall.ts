@@ -52,12 +52,17 @@ export class PowerwallAccessory {
     // Set the lightbulb service name
     this.lightbulbService.setCharacteristic(this.platform.Characteristic.Name, accessory.displayName);
 
-    // Register handlers for the Lightbulb characteristics
+    // Register handlers for the Lightbulb characteristics.
+    // The lightbulb is a read-only visualization of the Powerwall battery, so we
+    // also register onSet handlers that reject user changes and snap the value
+    // back to the correct state (see setLightbulbOn / setLightbulbBrightness).
     this.lightbulbService.getCharacteristic(this.platform.Characteristic.On)
-      .onGet(this.getLightbulbOn.bind(this));
+      .onGet(this.getLightbulbOn.bind(this))
+      .onSet(this.setLightbulbOn.bind(this));
 
     this.lightbulbService.getCharacteristic(this.platform.Characteristic.Brightness)
-      .onGet(this.getLightbulbBrightness.bind(this));
+      .onGet(this.getLightbulbBrightness.bind(this))
+      .onSet(this.setLightbulbBrightness.bind(this));
 
     // Start polling for updates
     this.startPolling();
@@ -161,6 +166,39 @@ export class PowerwallAccessory {
     } catch (error) {
       this.platform.log.error('Error getting battery level for brightness:', error);
       return this.batteryLevel;
+    }
+  }
+
+  /**
+   * Handle requests to set the Lightbulb "On" characteristic.
+   * The lightbulb only visualizes the Powerwall battery, so user changes are not
+   * allowed. HomeKit does not provide a way to make a characteristic read-only,
+   * so we reject the change and restore the correct value. The brief delay lets
+   * HomeKit apply the user's requested value first so our reset reliably
+   * overrides it, snapping the UI back almost immediately.
+   */
+  async setLightbulbOn(value: CharacteristicValue): Promise<void> {
+    if (value !== true) {
+      this.platform.log.debug('Ignoring request to turn Powerwall lightbulb off; restoring On -> true');
+      setTimeout(() => {
+        this.lightbulbService.updateCharacteristic(this.platform.Characteristic.On, true);
+      }, 50);
+    }
+  }
+
+  /**
+   * Handle requests to set the Lightbulb "Brightness" characteristic.
+   * Brightness mirrors the battery level and is not user-adjustable, so any
+   * change is rejected and the actual battery level is restored.
+   */
+  async setLightbulbBrightness(value: CharacteristicValue): Promise<void> {
+    if (value !== this.batteryLevel) {
+      this.platform.log.debug(
+        'Ignoring request to change Powerwall lightbulb brightness; restoring Brightness ->', this.batteryLevel);
+      setTimeout(() => {
+        this.lightbulbService.updateCharacteristic(this.platform.Characteristic.Brightness, this.batteryLevel);
+        this.lightbulbService.updateCharacteristic(this.platform.Characteristic.On, true);
+      }, 50);
     }
   }
 
