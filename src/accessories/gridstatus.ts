@@ -3,7 +3,12 @@ import type { TeslaPowerwallPlatform } from '../platform.js';
 
 /**
  * Platform Accessory for Tesla Powerwall Grid Status
- * Shows grid connection status as a contact sensor
+ * Shows grid connection status as a contact sensor.
+ *
+ * Named "Offline" so the sensor's open state matches its name, consistent with
+ * the Exporting/Importing sensors: the contact is closed (CONTACT_DETECTED)
+ * while the grid is connected and opens (CONTACT_NOT_DETECTED) when the grid
+ * goes offline.
  */
 export class GridStatusAccessory {
   private service: Service;
@@ -21,7 +26,7 @@ export class GridStatusAccessory {
     this.informationService = this.accessory.getService(this.platform.Service.AccessoryInformation)!;
     this.informationService
       .setCharacteristic(this.platform.Characteristic.Manufacturer, 'Tesla')
-      .setCharacteristic(this.platform.Characteristic.Model, 'Powerwall Grid Online')
+      .setCharacteristic(this.platform.Characteristic.Model, 'Powerwall Grid Offline')
       .setCharacteristic(this.platform.Characteristic.SerialNumber, 'TeslaPowerwall-Grid-' + accessory.UUID);
 
     // Get the ContactSensor service if it exists, otherwise create a new one
