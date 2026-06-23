@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Renamed the grid status contact sensor from `Tesla Powerwall Grid Online`
+  to `Tesla Powerwall Grid Offline` for naming consistency. The sensor is
+  **Closed** while the grid is connected and **Opens** when the Powerwall
+  islands, so the name now describes what the **open** state means — matching
+  the `Exporting`/`Importing` convention. The accessory UUID is unchanged, so
+  existing installs keep their HomeKit identity (and any Home-app rename);
+  only fresh installs see the new default label. (#22)
+
 ## [4.2.3] - 2026-06-11
 
 ### Fixed
