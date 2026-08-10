@@ -1,49 +1,33 @@
-# homebridge-tesla-powerwall
-[![npm](https://img.shields.io/npm/v/homebridge-tesla-powerwall.svg)](https://www.npmjs.com/package/homebridge-tesla-powerwall)
-[![npm](https://img.shields.io/npm/dt/homebridge-tesla-powerwall.svg)](https://www.npmjs.com/package/homebridge-tesla-powerwall)
+# homebridge-tesla-powerwall2
 
-(Unofficial) Homebridge Plugin for the Tesla Powerwall - **Now Updated for Homebridge 2.0!**
+[![npm](https://badgen.net/npm/v/homebridge-tesla-powerwall2/latest?icon=npm&label)](https://www.npmjs.com/package/homebridge-tesla-powerwall2)
+[![npm](https://badgen.net/npm/dt/homebridge-tesla-powerwall2?label=downloads)](https://www.npmjs.com/package/homebridge-tesla-powerwall2)
+
+**Unofficial** Homebridge Plugin for the Tesla Powerwall 2
 
 Communication with the Tesla Powerwall is according to https://github.com/vloschiavo/powerwall2 .
 
-This plugin has been completely modernized with TypeScript, updated dependencies, and Homebridge 2.0 compatibility while maintaining all original functionality.
+This plugin has been completely modernized with TypeScript, updated dependencies, and Homebridge 2.0 compatibility while maintaining all original functionality.  With thanks to [@nmuldoon](https://github.com/nmuldoon/)
 
-If you like this plugin, it is possible to donate a "cup of coffee" via Paypal:
-
-[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.me/HomebridgePowerwall)
-
-## ✨ What's New in v4.1.0
-
-- 🔌 **Grid Power Sensors**: New sensors that trigger when power is feeding to or pulling from the grid (perfect for automations!)
-- 🔄 **Updated Dependencies**: All dependencies updated to latest compatible versions
-- 🔒 **Security Fixes**: Resolved npm audit vulnerabilities
-- 🎯 **TypeScript Improvements**: Better type definitions for API responses
-- 📊 **Configurable Thresholds**: Set power thresholds to avoid false sensor triggers from noise
-
-### Previous Updates (v4.0.0)
-
-- 🔄 **Homebridge 2.0 Compatibility**: Fully updated for the latest Homebridge architecture
-- 🔧 **TypeScript Rewrite**: Complete conversion to TypeScript for better reliability and development experience
-- 📦 **Modern Dependencies**: Updated all dependencies, replaced deprecated packages
-- 🧪 **Enhanced Testing**: New connection test script with comprehensive debugging
-- 🔒 **Improved Authentication**: Better session management and cookie handling
-- 📱 **Config UI Schema**: Enhanced configuration interface for Homebridge UI
+See [CHANGELOG.md](https://github.com/dkerr64/homebridge-tesla-powerwall2/blob/master/CHANGELOG.md) for latest updates and history
 
 ## Requirements
 
 - **Node.js**: 18.15.0 or higher
 - **Homebridge**: 1.6.0 or higher
 
-# Installation
+## Installation
 
-## Recommended: Homebridge UI
+### Recommended: Homebridge UI
+
 1. Install [Homebridge](https://github.com/homebridge/homebridge): see the [Homebridge wiki](https://github.com/homebridge/homebridge/wiki)
 2. In the Homebridge Web-GUI, search for the "Tesla Powerwall" plugin and install it.
 3. Configure the plugin using the config UI interface.
 
-## Command Line Installation
+### Command Line Installation
+
 ```bash
-npm install -g homebridge-tesla-powerwall
+npm install -g homebridge-tesla-powerwall2
 ```
 
 ## Testing Your Connection
@@ -52,7 +36,7 @@ Before configuring the plugin, test your connection to ensure everything works:
 
 ```bash
 # Navigate to the plugin directory (if installed globally)
-cd $(npm root -g)/homebridge-tesla-powerwall
+cd $(npm root -g)/homebridge-tesla-powerwall2
 
 # Run the connection test
 node test/integration/test-connection.js <ip-address> <password>
@@ -62,6 +46,7 @@ node test/integration/test-connection.js 192.168.1.50 your-password-here
 ```
 
 The test script will:
+
 - ✅ Verify authentication
 - ✅ Test battery status retrieval
 - ✅ Test power flow data
@@ -81,7 +66,8 @@ node test/integration/validate-grid-sensors.js 192.168.1.50 your-password-here 5
 ```
 
 The validator will:
-- ✅ Show current power flow (grid, solar, battery, load)
+
+- ✅ Show current power flow (grid, solar, battery, home)
 - ✅ Display grid sensor states based on your threshold
 - ✅ Provide recommendations for automation setup
 - 💡 Help you tune the threshold for your system
@@ -89,6 +75,7 @@ The validator will:
 ## Configuration
 
 ### Basic Configuration
+
 ```json
 {
     "platforms": [
@@ -106,12 +93,14 @@ The validator will:
 ```
 
 ### Required Parameters
+
 - `platform`: Must be "TeslaPowerwall"
 - `name`: Display name for your Powerwall
 - `ip`: IP address of your Tesla Powerwall
 - `password`: Your Powerwall password
 
 ### Optional Parameters
+
 ```json
 {
     "platform": "TeslaPowerwall",
@@ -132,19 +121,22 @@ The validator will:
 ### Configuration Options Explained
 
 #### Connection Settings
+
 - `ip`: **Required** - The IP address of your Tesla Powerwall on your local network
 - `password`: **Required** - Your Tesla Powerwall password (set via the Tesla app)
 - `port`: Port number (default: "443")
 
 #### Monitoring Settings
+
 - `pollingInterval`: How often to poll the Powerwall for updates in seconds (default: 15, min: 5, max: 300)
 - `enableGridStatus`: Show grid connectivity status as a Contact Sensor (default: true)
 - `enableGridPowerSensors`: Show sensors for grid power flow detection (default: true) ⭐ **NEW**
 - `gridSensorThreshold`: Power threshold in watts for sensor activation (default: 50W, helps avoid false triggers) ⭐ **NEW**
-- `enablePowerMeters`: Show power flow meters (Solar, Grid, Load) as Light Sensors (default: true)
+- `enablePowerMeters`: Show power flow meters (Solar, Grid, Home, Battery) as Light Sensors (default: true)
 - `enableHistory`: Enable historical data logging for Eve app (default: false)
 
 #### Troubleshooting
+
 - `debug`: Enable detailed debug logging (default: false)
 
 ## Features
@@ -152,7 +144,7 @@ The validator will:
 ### Accessories Provided
 
 1. **Battery Status** - Shows battery charge level, charging state, and low battery alerts
-2. **Grid Online Sensor** (`Tesla Powerwall Grid Online`) - Contact sensor reflecting whether the Powerwall is grid-tied
+2. **Grid Offline Sensor** (`Tesla Powerwall Grid Offline`) - Contact sensor reflecting whether the Powerwall is grid-tied
    - **Closed** = grid connected (`grid_status: SystemGridConnected`)
    - **Open** = grid disconnected / islanded (`SystemIslandedActive` or similar)
 3. **Exporting Sensor** (`Tesla Powerwall Exporting`) - Contact sensor that opens when you are exporting to the grid
@@ -165,7 +157,8 @@ The validator will:
    (the lux value equals watts). Three are provided:
    - `Tesla Powerwall Solar` - power your panels are generating
    - `Tesla Powerwall Grid` - power flowing to/from the utility grid
-   - `Tesla Powerwall Load` - total power your home is consuming
+   - `Tesla Powerwall Home` - total power your home is consuming
+   - `Tesla Powerwall Battery` - power flowing to/from the Powerwall battery
 
    > HomeKit has no native power-sensor type, so watts are carried on a light
    > sensor's lux value (range 0–100000, which covers any residential system).
@@ -176,7 +169,8 @@ The validator will:
 > convention is **Closed = quiescent / resting state, Open = the noteworthy
 > event** (which is what you usually build automations on). For these
 > sensors:
-> - `Grid Online` is **Closed** while everything is normal (grid connected)
+>
+> - `Grid Offline` is **Closed** while everything is normal (grid connected)
 >   and **Opens** when the Powerwall islands.
 > - `Exporting` and `Importing` are **Closed** while idle and **Open** while
 >   that flow direction is actively above the threshold.
@@ -190,12 +184,14 @@ The validator will:
 The grid power sensors enable powerful HomeKit automations:
 
 #### Example 1: Get notified when exporting power to the grid
+
 ```
 When: Tesla Powerwall Exporting opens
 Then: Send notification "You're selling power to the grid! 💰"
 ```
 
 #### Example 2: Notify when importing expensive peak power
+
 ```
 When: Tesla Powerwall Importing opens
 AND Time is between 4:00 PM and 9:00 PM
@@ -203,6 +199,7 @@ Then: Send notification "Using peak power from grid ⚡"
 ```
 
 #### Example 3: Turn off non-essential loads when pulling from grid
+
 ```
 When: Tesla Powerwall Importing opens
 Then: 
@@ -212,6 +209,7 @@ Then:
 ```
 
 #### Example 4: Start charging devices when exporting to grid
+
 ```
 When: Tesla Powerwall Exporting opens
 AND Battery level > 80%
@@ -224,6 +222,7 @@ Then:
 ### Sensor Threshold Configuration
 
 The `gridSensorThreshold` setting (default 50W) prevents false triggers from minor power fluctuations:
+
 - **50W (default)**: Good balance for most installations
 - **100W+**: Recommended for systems with frequent small fluctuations
 - **0W**: Maximum sensitivity, may cause false triggers
@@ -231,6 +230,7 @@ The `gridSensorThreshold` setting (default 50W) prevents false triggers from min
 ## Legacy Configuration (from v3.x)
 
 For users upgrading from version 3.x, the plugin has been simplified. The old `additionalServices` configuration is no longer needed. Simply use the new boolean flags:
+
 - `enableGridStatus` - replaces gridstatus options
 - `enableGridPowerSensors` - NEW feature for grid power flow detection
 - `enablePowerMeters` - replaces individual meter options
@@ -243,16 +243,19 @@ For users upgrading from version 3.x, the plugin has been simplified. The old `a
 **Important Note**: Due to recent Tesla Powerwall firmware updates, **operation mode control (switching between Self-Powered, Time-based, or changing Backup Reserve) is NOT available via the local API**. 
 
 According to Tesla's architecture:
+
 - The **local API** (used by this plugin) provides read-only access to system status and power flow data
 - **Operation mode changes** require the Tesla Fleet API, which needs cloud authentication
 
 If you need to automate operation mode changes, you have these options:
+
 1. Use the Tesla mobile app manually
 2. Integrate with Tesla's Fleet API (requires developer account and cloud access)
 3. Use a separate automation system that supports the Tesla Fleet API
 
 This plugin focuses on what's possible with the local API:
-- Real-time monitoring of battery, grid, solar, and load
+
+- Real-time monitoring of battery, grid, solar, and home
 - Grid power flow detection (feeding/pulling sensors)
 - Grid connectivity status
 - Triggering HomeKit automations based on power flow
@@ -262,6 +265,7 @@ We may add Tesla Fleet API support in a future version if there's sufficient dem
 ## Example Configurations
 
 ### Minimal Configuration
+
 ```json
 {
     "platform": "TeslaPowerwall",
@@ -273,6 +277,7 @@ We may add Tesla Fleet API support in a future version if there's sufficient dem
 ```
 
 ### Full Configuration with All Features
+
 ```json
 {
     "platform": "TeslaPowerwall",
@@ -290,6 +295,7 @@ We may add Tesla Fleet API support in a future version if there's sufficient dem
 ```
 
 ### Configuration with Disabled Sensors
+
 ```json
 {
     "platform": "TeslaPowerwall",
@@ -315,6 +321,7 @@ node test/integration/test-connection.js <ip> <username> <password>
 ### ❌ Login Errors
 
 If you get login errors (403, authentication failed):
+
 1. Verify your password is correct
 2. Check if your Powerwall requires re-registration
 3. Try the connection test script for detailed debugging
@@ -327,6 +334,7 @@ If you get login errors (403, authentication failed):
 ### ⚡ Grid Power Sensors Not Triggering
 
 If the new grid power sensors aren't working as expected:
+
 1. Check the `gridSensorThreshold` setting - you may need to adjust it
 2. Use debug logging to see actual power values: `"debug": true`
 3. Verify your Powerwall is actually feeding/pulling power above the threshold
@@ -335,6 +343,7 @@ If the new grid power sensors aren't working as expected:
 ### 📊 For Older Powerwall Versions (< 20.49.0)
 
 If your Powerwall firmware is older than 20.49.0, you may need to use the legacy version:
+
 ```bash
 npm install -g homebridge-tesla-powerwall@1.1.0
 ```
@@ -342,14 +351,16 @@ npm install -g homebridge-tesla-powerwall@1.1.0
 ## Development
 
 ### Building from Source
+
 ```bash
-git clone https://github.com/nmuldoon/homebridge-tesla-powerwall.git
-cd homebridge-tesla-powerwall
+git clone https://github.com/dkerr64/homebridge-tesla-powerwall2.git
+cd homebridge-tesla-powerwall2
 npm install
 npm run build
 ```
 
 ### Running Tests
+
 ```bash
 npm test
 npm run lint
@@ -366,6 +377,7 @@ The v4.x updates include major improvements:
 5. **Testing**: Use the new test script to verify connectivity
 
 ### Breaking Changes from v3.x
+
 - Configuration format has been simplified (old format still works but is deprecated)
 - Some advanced Eve features may not be available in v4.x
 
@@ -374,6 +386,7 @@ Simply update the plugin and restart Homebridge. Your existing configuration sho
 ## Contributing
 
 Contributions are welcome! Please:
+
 1. Fork the repository
 2. Create a feature branch
 3. Add tests if applicable
@@ -381,7 +394,8 @@ Contributions are welcome! Please:
 
 ## Feature Requests / Bug Reports
 
-Please create an [Issue](https://github.com/nmuldoon/homebridge-tesla-powerwall/issues/new) with:
+Please create an [Issue](https://github.com/dkerr64/homebridge-tesla-powerwall2/issues/new) with:
+
 - Plugin version
 - Homebridge version
 - Node.js version
@@ -391,7 +405,7 @@ Please create an [Issue](https://github.com/nmuldoon/homebridge-tesla-powerwall/
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the Apache 2.0 - see the [LICENSE](https://github.com/dkerr64/homebridge-tesla-powerwall2/blob/master/LICENSE) file for details.
 
 ---
 
